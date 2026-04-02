@@ -46,77 +46,280 @@ HTML = """
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskFlow — Railway PaaS Demo</title>
+  <title>do the thing.</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f4f8; color: #1a202c; min-height: 100vh; }
-    header { background: #4f46e5; color: white; padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
-    header h1 { font-size: 1.5rem; font-weight: 700; }
-    header span { font-size: 0.85rem; opacity: .75; }
-    .container { max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
-    .card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin-bottom: 1.5rem; }
-    h2 { font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem; color: #374151; }
-    input, textarea { width: 100%; border: 1px solid #d1d5db; border-radius: 8px; padding: .6rem .9rem; font-size: .95rem; margin-bottom: .75rem; outline: none; transition: border .2s; }
-    input:focus, textarea:focus { border-color: #4f46e5; }
-    textarea { resize: vertical; min-height: 70px; }
-    button { background: #4f46e5; color: white; border: none; border-radius: 8px; padding: .6rem 1.4rem; font-size: .9rem; cursor: pointer; font-weight: 600; transition: background .2s; }
-    button:hover { background: #4338ca; }
-    .btn-danger { background: #ef4444; } .btn-danger:hover { background: #dc2626; }
-    .btn-success { background: #10b981; } .btn-success:hover { background: #059669; }
-    .btn-sm { padding: .35rem .8rem; font-size: .8rem; }
+
+    :root {
+      --ink:    #1a1a18;
+      --paper:  #f7f4ee;
+      --muted:  #9e9a90;
+      --line:   #dedad2;
+      --accent: #c84b2f;
+      --done:   #5a7a52;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── top bar ── */
+    .topbar {
+      border-bottom: 2px solid var(--ink);
+      padding: .75rem 2rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .topbar-logo {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -.02em;
+    }
+    .topbar-logo span { color: var(--accent); }
+    .topbar-meta {
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--muted);
+    }
+
+    /* ── layout ── */
+    .wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .page-title {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 2rem;
+      padding-bottom: .6rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* ── input area ── */
+    .input-block { margin-bottom: 3rem; }
+
+    .field-label {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      display: block;
+      margin-bottom: .4rem;
+    }
+
+    input[type=text], textarea {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-bottom: 1.5px solid var(--ink);
+      padding: .5rem 0 .4rem;
+      font-family: var(--sans);
+      font-size: 1rem;
+      color: var(--ink);
+      outline: none;
+      margin-bottom: 1.4rem;
+      transition: border-color .15s;
+      border-radius: 0;
+    }
+    input[type=text]:focus, textarea:focus { border-bottom-color: var(--accent); }
+    textarea { resize: none; min-height: 56px; line-height: 1.5; }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+
+    .add-btn {
+      font-family: var(--mono);
+      font-size: .8rem;
+      font-weight: 500;
+      background: var(--ink);
+      color: var(--paper);
+      border: none;
+      padding: .55rem 1.4rem;
+      cursor: pointer;
+      letter-spacing: .04em;
+      transition: background .15s;
+    }
+    .add-btn:hover { background: var(--accent); }
+
+    #status {
+      font-family: var(--mono);
+      font-size: .75rem;
+      color: var(--done);
+      margin-top: .75rem;
+      min-height: 1rem;
+    }
+
+    /* ── task list ── */
+    .list-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .list-heading {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+    #count {
+      font-family: var(--mono);
+      font-size: .72rem;
+      color: var(--muted);
+    }
+
     ul { list-style: none; }
-    li { display: flex; align-items: flex-start; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid #f3f4f6; }
+
+    li {
+      display: grid;
+      grid-template-columns: 1.6rem 1fr auto;
+      align-items: start;
+      gap: .75rem;
+      padding: 1rem 0;
+      border-bottom: 1px solid var(--line);
+    }
     li:last-child { border-bottom: none; }
-    .task-info { flex: 1; }
-    .task-title { font-weight: 600; font-size: .95rem; }
-    .task-title.done { text-decoration: line-through; color: #9ca3af; }
-    .task-desc { font-size: .85rem; color: #6b7280; margin-top: .2rem; }
-    .task-date { font-size: .75rem; color: #d1d5db; margin-top: .3rem; }
-    .actions { display: flex; gap: .4rem; flex-shrink: 0; }
-    .badge { display: inline-block; font-size: .72rem; padding: .15rem .55rem; border-radius: 999px; background: #dbeafe; color: #1d4ed8; font-weight: 600; }
-    .badge.done { background: #d1fae5; color: #065f46; }
-    #status { font-size: .85rem; color: #059669; margin-top: .5rem; min-height: 1.2rem; }
-    .empty { text-align: center; color: #9ca3af; padding: 2rem 0; }
+
+    /* task number */
+    .num {
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--muted);
+      padding-top: .18rem;
+    }
+
+    .task-body { flex: 1; }
+    .task-title {
+      font-size: .97rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+    .task-title.done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .task-desc {
+      font-size: .83rem;
+      color: var(--muted);
+      margin-top: .25rem;
+      line-height: 1.5;
+    }
+    .task-date {
+      font-family: var(--mono);
+      font-size: .65rem;
+      color: var(--line);
+      margin-top: .4rem;
+    }
+
+    /* action buttons */
+    .actions { display: flex; gap: .4rem; align-items: flex-start; padding-top: .1rem; }
+
+    .btn-check, .btn-del {
+      font-family: var(--mono);
+      font-size: .7rem;
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      padding: .25rem .6rem;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-check:hover { border-color: var(--done); color: var(--done); }
+    .btn-del:hover   { border-color: var(--accent); color: var(--accent); }
+    .btn-check.active { background: var(--done); border-color: var(--done); color: #fff; }
+
+    .empty {
+      font-family: var(--mono);
+      font-size: .82rem;
+      color: var(--muted);
+      padding: 2rem 0;
+      grid-column: 1/-1;
+      text-align: center;
+      border-bottom: none !important;
+    }
   </style>
 </head>
 <body>
-  <header>
-    <h1>⚡ TaskFlow</h1>
-    <span>Deployed on Railway · Flask + PostgreSQL</span>
-  </header>
-  <div class="container">
-    <div class="card">
-      <h2>Add a New Task</h2>
-      <input id="title" type="text" placeholder="Task title *" />
-      <textarea id="desc" placeholder="Description (optional)"></textarea>
-      <button onclick="createTask()">+ Add Task</button>
+
+  <div class="topbar">
+    <div class="topbar-logo">do<span>.</span>it</div>
+    <div class="topbar-meta">flask + postgres / railway</div>
+  </div>
+
+  <div class="wrap">
+    <p class="page-title">task manager</p>
+
+    <div class="input-block">
+      <label class="field-label" for="title">what needs doing</label>
+      <input id="title" type="text" placeholder="e.g. finish the assignment" autocomplete="off" />
+
+      <label class="field-label" for="desc">any notes</label>
+      <textarea id="desc" placeholder="optional context..."></textarea>
+
+      <button class="add-btn" onclick="createTask()">+ add task</button>
       <p id="status"></p>
     </div>
-    <div class="card">
-      <h2>All Tasks</h2>
-      <ul id="task-list"><li class="empty">Loading…</li></ul>
+
+    <div class="list-header">
+      <span class="list-heading">open items</span>
+      <span id="count"></span>
     </div>
+    <ul id="task-list">
+      <li><span class="empty">loading...</span></li>
+    </ul>
   </div>
+
   <script>
     const api = (path, opts={}) => fetch(path, { headers: {'Content-Type':'application/json'}, ...opts });
-    const status = msg => { document.getElementById('status').textContent = msg; setTimeout(() => document.getElementById('status').textContent = '', 3000); };
+    const setStatus = msg => {
+      document.getElementById('status').textContent = msg;
+      setTimeout(() => document.getElementById('status').textContent = '', 3000);
+    };
+
+    function fmtDate(str) {
+      const d = new Date(str);
+      return d.toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' })
+             + ' ' + d.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit' });
+    }
 
     async function loadTasks() {
-      const res = await api('/tasks');
+      const res  = await api('/tasks');
       const tasks = await res.json();
-      const ul = document.getElementById('task-list');
-      if (!tasks.length) { ul.innerHTML = '<li class="empty">No tasks yet. Add one above!</li>'; return; }
-      ul.innerHTML = tasks.map(t => `
+      const ul   = document.getElementById('task-list');
+      const open = tasks.filter(t => !t.completed).length;
+      document.getElementById('count').textContent =
+        tasks.length ? open + ' of ' + tasks.length + ' open' : '';
+
+      if (!tasks.length) {
+        ul.innerHTML = '<li><span class="empty">nothing here yet — add your first task above.</span></li>';
+        return;
+      }
+      ul.innerHTML = tasks.map((t, i) => `
         <li>
-          <div class="task-info">
+          <span class="num">${String(i + 1).padStart(2, '0')}</span>
+          <div class="task-body">
             <div class="task-title ${t.completed ? 'done' : ''}">${escHtml(t.title)}</div>
             ${t.description ? `<div class="task-desc">${escHtml(t.description)}</div>` : ''}
-            <div class="task-date">${new Date(t.created_at).toLocaleString()}</div>
+            <div class="task-date">${fmtDate(t.created_at)}</div>
           </div>
           <div class="actions">
-            <span class="badge ${t.completed ? 'done' : ''}">${t.completed ? 'Done' : 'Open'}</span>
-            <button class="btn-success btn-sm" onclick="toggleTask(${t.id}, ${t.completed})">${t.completed ? 'Reopen' : '✓ Done'}</button>
-            <button class="btn-danger btn-sm" onclick="deleteTask(${t.id})">✕</button>
+            <button class="btn-check ${t.completed ? 'active' : ''}"
+              onclick="toggleTask(${t.id}, ${t.completed})">${t.completed ? 'done' : 'mark done'}</button>
+            <button class="btn-del" onclick="deleteTask(${t.id})">del</button>
           </div>
         </li>`).join('');
     }
@@ -124,11 +327,11 @@ HTML = """
     async function createTask() {
       const title = document.getElementById('title').value.trim();
       const description = document.getElementById('desc').value.trim();
-      if (!title) { status('⚠ Title is required.'); return; }
+      if (!title) { setStatus('! title is required.'); return; }
       await api('/tasks', { method: 'POST', body: JSON.stringify({ title, description }) });
       document.getElementById('title').value = '';
       document.getElementById('desc').value = '';
-      status('✅ Task added!');
+      setStatus('added.');
       loadTasks();
     }
 
@@ -138,7 +341,7 @@ HTML = """
     }
 
     async function deleteTask(id) {
-      if (!confirm('Delete this task?')) return;
+      if (!confirm('remove this task?')) return;
       await api(`/tasks/${id}`, { method: 'DELETE' });
       loadTasks();
     }
