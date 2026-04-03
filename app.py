@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlparse
 import psycopg2
 from psycopg2.extras import RealDictCursor
 from flask import Flask, request, jsonify, render_template_string
@@ -16,6 +17,22 @@ def get_db():
         raise RuntimeError("DATABASE_URL environment variable is not set.")
     conn = psycopg2.connect(database_url, cursor_factory=RealDictCursor)
     return conn
+
+
+def get_db_target_info():
+    """Return non-sensitive connection target details for debugging."""
+    database_url = os.environ.get("DATABASE_URL")
+    if not database_url:
+        return {"database_url_set": False}
+
+    parsed = urlparse(database_url)
+    return {
+        "database_url_set": True,
+        "scheme": parsed.scheme,
+        "host": parsed.hostname,
+        "port": parsed.port,
+        "database": parsed.path.lstrip("/") if parsed.path else "",
+    }
 
 
 def init_db():
@@ -458,6 +475,34 @@ def delete_task(task_id):
 def health():
     """Health-check endpoint (useful for Railway uptime checks)."""
     return jsonify({"status": "ok"})
+
+
+@app.route("/debug/db")
+def debug_db():
+    """Debug endpoint to verify the active DB target and task count."""
+    target = get_db_target_info()
+    if not target.get("database_url_set"):
+        return jsonify({
+            "ok": False,
+            "error": "DATABASE_URL is not set",
+            "target": target,
+        }), 500
+
+    conn = get_db()
+    cur = conn.cursor()
+    cur.execute("SELECT COUNT(*)::int AS total FROM tasks")
+    total = cur.fetchone()["total"]
+    cur.execute("SELECT id, title, created_at FROM tasks ORDER BY created_at DESC LIMIT 1")
+    latest = cur.fetchone()
+    cur.close()
+    conn.close()
+
+    return jsonify({
+        "ok": True,
+        "target": target,
+        "tasks_total": total,
+        "latest_task": dict(latest) if latest else None,
+    })
 
 
 # ──────────────────────────────────────────────
