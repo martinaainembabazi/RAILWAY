@@ -1,7 +1,6 @@
 import os
 from urllib.parse import urlparse
 import psycopg2
-import pycharmhy
 from psycopg2.extras import RealDictCursor
 from flask import Flask, request, jsonify, render_template_string
 
